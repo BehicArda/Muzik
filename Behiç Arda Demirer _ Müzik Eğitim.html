@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Behiç Arda Demirer | Müzik Eğitim</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            gold: '#f59e0b',
+                            amber: '#d97706',
+                            dark: '#0a0a0c',
+                            surface: '#131318',
+                            card: '#1a1a22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0a0a0c;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Piano Key Active States */
+        .white-key:active, .white-key.active {
+            background: linear-gradient(to bottom, #e5e7eb, #fde68a);
+            transform: translateY(3px);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+        }
+        .black-key:active, .black-key.active {
+            background: linear-gradient(to bottom, #27272a, #d97706);
+            transform: translateY(2px);
+        }
+        /* Metronome Pulse Animation */
+        @keyframes beatPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            50% { transform: scale(1.12); box-shadow: 0 0 25px 10px rgba(245, 158, 11, 0.3); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        .beat-active {
+            animation: beatPulse 0.15s ease-out;
+        }
+        /* Subtle Glow Background */
+        .hero-glow {
+            background: radial-gradient(circle at 50% 20%, rgba(245, 158, 11, 0.15) 0%, rgba(10, 10, 12, 0) 65%);
+        }
+        /* Custom Range Slider */
+        input[type=range] {
+            accent-color: #f59e0b;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-black">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0c]/85 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-black shadow-lg shadow-amber-500/20 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-music text-lg"></i>
+                    </div>
+                    <div class="flex flex-col leading-tight">
+                        <span class="font-bold text-white tracking-tight text-sm sm:text-base">Behiç Arda Demirer</span>
+                        <span class="text-[11px] text-amber-400 font-medium tracking-wider uppercase">Müzik Eğitim</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-300">
+                    <a href="#egitimler" class="hover:text-amber-400 transition">Eğitimler</a>
+                    <a href="#piyano" class="hover:text-amber-400 transition">Sanal Piyano</a>
+                    <a href="#metronom" class="hover:text-amber-400 transition">Metronom</a>
+                    <a href="#hakkimda" class="hover:text-amber-400 transition">Hakkımda</a>
+                    <a href="#piyano" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-semibold transition shadow-lg shadow-amber-500/20">
+                        Pratik Yap
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition" aria-label="Menüyü Aç">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-[#131318] border-b border-white/10 px-4 pt-2 pb-4 space-y-2">
+            <a href="#egitimler" class="block px-3 py-2 rounded-lg text-gray-200 hover:bg-white/5 hover:text-amber-400">Eğitimler</a>
+            <a href="#piyano" class="block px-3 py-2 rounded-lg text-gray-200 hover:bg-white/5 hover:text-amber-400">Sanal Piyano & Quiz</a>
+            <a href="#metronom" class="block px-3 py-2 rounded-lg text-gray-200 hover:bg-white/5 hover:text-amber-400">Metronom</a>
+            <a href="#hakkimda" class="block px-3 py-2 rounded-lg text-gray-200 hover:bg-white/5 hover:text-amber-400">Hakkımda</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative pt-28 pb-20 sm:pt-36 sm:pb-28 hero-glow overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-amber-400 text-xs sm:text-sm font-medium mb-6 backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span>İnteraktif & Modern Müzik Akademisi</span>
+            </div>
+
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-6 leading-tight">
+                Behiç Arda Demirer <br>
+                <span class="bg-gradient-to-r from-amber-300 via-amber-500 to-orange-500 bg-clip-text text-transparent">
+                    Müzik Eğitim
+                </span>
+            </h1>
+
+            <p class="max-w-2xl mx-auto text-base sm:text-xl text-gray-400 mb-10 leading-relaxed">
+                Müziğin teorisini, ritmini ve enstrüman hakimiyetini sıfırdan ileri seviyeye taşıyın.
+                Hemen tarayıcınızdan sanal piyano çalın, nota testleri çözün ve metronomla ritim duygunuzu geliştirin.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#egitimler" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-bold text-base shadow-xl shadow-amber-500/25 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>Eğitimleri Keşfet</span>
+                </a>
+                <a href="#piyano" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-base transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-keyboard text-amber-400"></i>
+                    <span>Sanal Piyano Çal</span>
+                </a>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto mt-16 pt-8 border-t border-white/10">
+                <div>
+                    <div class="text-2xl sm:text-3xl font-bold text-white">4</div>
+                    <div class="text-xs sm:text-sm text-gray-400 mt-1">Ana Branş</div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-bold text-white">60+</div>
+                    <div class="text-xs sm:text-sm text-gray-400 mt-1">Uygulamalı Ders</div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-bold text-white">Web Audio</div>
+                    <div class="text-xs sm:text-sm text-gray-400 mt-1">Gerçek Ses Motoru</div>
+                </div>
+                <div>
+                    <div class="text-2xl sm:text-3xl font-bold text-amber-400">%100</div>
+                    <div class="text-xs sm:text-sm text-gray-400 mt-1">Açık & Ücretsiz</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Course Categories Section -->
+    <section id="egitimler" class="py-20 bg-[#131318] border-y border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-amber-400 font-semibold text-sm tracking-wider uppercase">Müfredat</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-4">Eğitim Kategorileri</h2>
+                <p class="text-gray-400">İster enstrümana yeni başlayın, ister sahne ve armoni bilginizi derinleştirin. Sizin için hazırlanan kapsamlı modülleri inceleyin.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1: Gitar -->
+                <div class="bg-[#1a1a22] rounded-2xl p-6 border border-white/5 hover:border-amber-500/40 transition group flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-guitar"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Gitar Eğitimi</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed mb-4">
+                            Temel akorlar, ritim kalıpları, arpej teknikleri, bare geçişleri ve solo doğaçlama temelleri.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-white/5 text-xs font-medium">
+                        <span class="text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg">18 Ders</span>
+                        <span class="text-gray-400">Başlangıç - Orta</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Piyano -->
+                <div class="bg-[#1a1a22] rounded-2xl p-6 border border-white/5 hover:border-amber-500/40 transition group flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-orange-500/10 text-orange-400 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-sliders"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Piyano Eğitimi</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed mb-4">
+                            Parmak egzersizleri, iki el koordinasyonu, majör/minör gamlar, akor çevrimleri ve eser yorumlama.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-white/5 text-xs font-medium">
+                        <span class="text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded-lg">16 Ders</span>
+                        <span class="text-gray-400">Tüm Seviyeler</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Müzik Teorisi & Solfej -->
+                <div class="bg-[#1a1a22] rounded-2xl p-6 border border-white/5 hover:border-amber-500/40 transition group flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-yellow-500/10 text-yellow-400 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Müzik Teorisi & Solfej</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed mb-4">
+                            Nota okuma, aralık bilgisi, ton kavramı, armoni kuralları ve kulak eğitimi (dikte & solfej).
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-white/5 text-xs font-medium">
+                        <span class="text-yellow-400 bg-yellow-500/10 px-2.5 py-1 rounded-lg">14 Ders</span>
+                        <span class="text-gray-400">Teorik & İşitsel</span>
+                    </div>
+                </div>
+
+                <!-- Card 4: Ritim & Bateri -->
+                <div class="bg-[#1a1a22] rounded-2xl p-6 border border-white/5 hover:border-amber-500/40 transition group flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-red-500/10 text-red-400 flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-drum"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Ritim & Bateri</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed mb-4">
+                            Ölçü birimleri (4/4, 3/4, 9/8), temel vuruşlar, tempo kontrolü ve el-ayak bağımsızlığı.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-white/5 text-xs font-medium">
+                        <span class="text-red-400 bg-red-500/10 px-2.5 py-1 rounded-lg">12 Ders</span>
+                        <span class="text-gray-400">Ritim Atölyesi</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Virtual Piano & Quiz Section -->
+    <section id="piyano" class="py-20">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-amber-400 font-semibold text-sm tracking-wider uppercase">İnteraktif Stüdyo</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-4">Sanal Piyano & Nota Testi</h2>
+                <p class="text-gray-400">Tuşlara tıklayarak veya bilgisayar klavyenizden <kbd class="px-2 py-0.5 rounded bg-white/10 text-amber-300 text-xs">A S D F G H J</kbd> tuşlarına basarak notaları çalabilirsiniz.</p>
+            </div>
+
+            <!-- Piano Container -->
+            <div class="bg-[#131318] rounded-3xl p-4 sm:p-8 border border-white/10 shadow-2xl">
+                <!-- Status Display -->
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-white/10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-400">Çalınan Nota</div>
+                            <div id="active-note-display" class="text-xl font-bold text-white">—</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-gray-400">Ses Dalga Tipi:</span>
+                        <select id="wave-type" class="bg-[#1a1a22] text-sm text-white rounded-lg px-3 py-1.5 border border-white/10 focus:outline-none focus:border-amber-500">
+                            <option value="triangle">Yumuşak Piyano</option>
+                            <option value="sine">Saf Ton (Sinüs)</option>
+                            <option value="sawtooth">Synth / Keman</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Keyboard -->
+                <div class="relative flex justify-center select-none overflow-x-auto pb-2" id="piano-keys">
+                    <!-- Keys generated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- Interactive Ear Training Quiz -->
+            <div class="mt-8 bg-gradient-to-br from-[#1a1a22] to-[#131318] rounded-3xl p-6 sm:p-8 border border-white/10">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-ear-listen text-amber-400"></i>
+                            Kulak Eğitimi: Hangi Nota Çaldı?
+                        </h3>
+                        <p class="text-sm text-gray-400 mt-1">Rastgele bir nota dinle ve doğru olanı tahmin ederek müzik kulağını test et.</p>
+                    </div>
+                    <button id="play-quiz-note" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition flex items-center gap-2 shrink-0 shadow-lg shadow-amber-500/20">
+                        <i class="fa-solid fa-play"></i>
+                        <span>Soruyu Çal</span>
+                    </button>
+                </div>
+
+                <div id="quiz-options" class="grid grid-cols-4 sm:grid-cols-7 gap-2 mt-6">
+                    <!-- Option buttons generated via JS -->
+                </div>
+
+                <div class="flex items-center justify-between mt-4 text-sm">
+                    <div id="quiz-feedback" class="font-medium text-gray-400">Başlamak için "Soruyu Çal" butonuna basın.</div>
+                    <div class="text-gray-300 font-semibold">Skor: <span id="quiz-score" class="text-amber-400">0</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Metronome Section -->
+    <section id="metronom" class="py-20 bg-[#131318] border-y border-white/5">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <span class="text-amber-400 font-semibold text-sm tracking-wider uppercase">Ritim Aracı</span>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-4">İnteraktif Metronom</h2>
+            <p class="text-gray-400 mb-10">Çalışmalarınızda zamanlamayı kusursuz tutmak için BPM hızını ayarlayın ve başlatın.</p>
+
+            <div class="bg-[#1a1a22] rounded-3xl p-8 sm:p-10 border border-white/10 shadow-2xl">
+                <!-- Beat Indicator -->
+                <div class="flex justify-center mb-6">
+                    <div id="metronome-visual" class="w-24 h-24 rounded-full bg-amber-500/15 border-2 border-amber-500 flex flex-col items-center justify-center transition-all">
+                        <span id="bpm-display" class="text-3xl font-extrabold text-white">100</span>
+                        <span class="text-[11px] font-semibold text-amber-400 tracking-wider">BPM</span>
+                    </div>
+                </div>
+
+                <div id="tempo-label" class="text-sm font-medium text-amber-300 mb-6">Moderato (Orta Hız)</div>
+
+                <!-- BPM Controls -->
+                <div class="flex items-center gap-4 max-w-md mx-auto mb-8">
+                    <button id="bpm-minus" class="w-11 h-11 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold text-xl transition border border-white/10">−</button>
+                    <input type="range" id="bpm-slider" min="40" max="220" value="100" class="flex-1 h-2 bg-gray-700 rounded-lg cursor-pointer">
+                    <button id="bpm-plus" class="w-11 h-11 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold text-xl transition border border-white/10">+</button>
+                </div>
+
+                <!-- Beat Dots (4/4) -->
+                <div class="flex justify-center gap-3 mb-8" id="beat-dots">
+                    <span class="w-3.5 h-3.5 rounded-full bg-white/15 transition"></span>
+                    <span class="w-3.5 h-3.5 rounded-full bg-white/15 transition"></span>
+                    <span class="w-3.5 h-3.5 rounded-full bg-white/15 transition"></span>
+                    <span class="w-3.5 h-3.5 rounded-full bg-white/15 transition"></span>
+                </div>
+
+                <!-- Start / Stop Button -->
+                <button id="metronome-toggle" class="px-10 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-bold text-lg shadow-xl shadow-amber-500/20 transition flex items-center justify-center gap-3 mx-auto">
+                    <i class="fa-solid fa-play" id="metronome-icon"></i>
+                    <span id="metronome-text">Metronomu Başlat</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- About & Footer Section -->
+    <footer id="hakkimda" class="py-16 bg-[#0a0a0c]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center pb-12 border-b border-white/10">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-amber-400 text-sm font-semibold mb-3">
+                        <i class="fa-solid fa-user-astronaut"></i>
+                        <span>Eğitmen & Kurucu</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-white mb-4">Behiç Arda Demirer</h2>
+                    <p class="text-gray-400 leading-relaxed max-w-xl">
+                        Müziğin herkes için ulaşılabilir, anlaşılır ve eğlenceli olması gerektiğine inanarak hazırlanan bu platform; temel teoriden pratik enstrüman çalışmalarına kadar her seviyeden müziksevere rehberlik etmek için tasarlandı.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row md:justify-end gap-4">
+                    <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-medium transition flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-github text-xl"></i>
+                        <span>GitHub Üzerinde İncele</span>
+                    </a>
+                    <a href="#piyano" class="px-6 py-3.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-400 font-medium transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-arrow-up"></i>
+                        <span>Pratik Yapmaya Dön</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
+                <div>© 2026 <strong class="text-gray-300">Behiç Arda Demirer Müzik Eğitim</strong>. Tüm hakları saklıdır.</div>
+                <div>GitHub Pages için tek dosya olarak optimize edilmiştir.</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // Web Audio API Context
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Piano Notes Data (C4 - C5)
+        const notesData = [
+            { note: 'Do', freq: 261.63, key: 'a', isBlack: false, id: 'C4' },
+            { note: 'Do#', freq: 277.18, key: 'w', isBlack: true, id: 'C#4' },
+            { note: 'Re', freq: 293.66, key: 's', isBlack: false, id: 'D4' },
+            { note: 'Re#', freq: 311.13, key: 'e', isBlack: true, id: 'D#4' },
+            { note: 'Mi', freq: 329.63, key: 'd', isBlack: false, id: 'E4' },
+            { note: 'Fa', freq: 349.23, key: 'f', isBlack: false, id: 'F4' },
+            { note: 'Fa#', freq: 369.99, key: 't', isBlack: true, id: 'F#4' },
+            { note: 'Sol', freq: 392.00, key: 'g', isBlack: false, id: 'G4' },
+            { note: 'Sol#', freq: 415.30, key: 'y', isBlack: true, id: 'G#4' },
+            { note: 'La', freq: 440.00, key: 'h', isBlack: false, id: 'A4' },
+            { note: 'La#', freq: 466.16, key: 'u', isBlack: true, id: 'A#4' },
+            { note: 'Si', freq: 493.88, key: 'j', isBlack: false, id: 'B4' },
+            { note: 'Do (İnce)', freq: 523.25, key: 'k', isBlack: false, id: 'C5' }
+        ];
+
+        const activeNoteDisplay = document.getElementById('active-note-display');
+        const waveTypeSelect = document.getElementById('wave-type');
+
+        // Play a musical tone using Web Audio API
+        function playTone(freq, noteLabel, duration = 0.7) {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            osc.type = waveTypeSelect.value;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            // Smooth attack and decay envelope
+            gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.45, audioCtx.currentTime + 0.02);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+
+            if (noteLabel) {
+                activeNoteDisplay.textContent = noteLabel;
+            }
+        }
+
+        // Render Piano Keys
+        const pianoKeysContainer = document.getElementById('piano-keys');
+        const whiteNotes = notesData.filter(n => !n.isBlack);
+        const pianoWrapper = document.createElement('div');
+        pianoWrapper.className = 'relative flex h-52 sm:h-64 min-w-[340px] w-full max-w-3xl mx-auto';
+
+        // White Keys
+        whiteNotes.forEach((n) => {
+            const btn = document.createElement('button');
+            btn.className = 'white-key relative flex-1 bg-gradient-to-b from-gray-100 to-white border border-gray-300 rounded-b-xl flex flex-col justify-end items-center pb-4 text-gray-800 shadow-md transition-all focus:outline-none';
+            btn.dataset.key = n.key;
+            btn.innerHTML = `
+                <span class="font-bold text-xs sm:text-sm">${n.note.split(' ')[0]}</span>
+                <span class="text-[10px] text-gray-400 uppercase mt-1 hidden sm:inline">[${n.key}]</span>
+            `;
+            btn.addEventListener('mousedown', () => playTone(n.freq, n.note));
+            btn.addEventListener('touchstart', (e) => { e.preventDefault(); playTone(n.freq, n.note); });
+            pianoWrapper.appendChild(btn);
+        });
+
+        // Black Keys positioned accurately
+        const blackPositions = {
+            'C#4': 10.5,
+            'D#4': 23.5,
+            'F#4': 48.5,
+            'G#4': 61.5,
+            'A#4': 74.5
+        };
+
+        notesData.filter(n => n.isBlack).forEach(n => {
+            const btn = document.createElement('button');
+            btn.className = 'black-key absolute top-0 w-[8%] h-32 sm:h-40 bg-gradient-to-b from-zinc-800 to-black rounded-b-lg z-10 border border-zinc-700 shadow-xl flex flex-col justify-end items-center pb-3 text-white transition-all focus:outline-none';
+            btn.style.left = `${blackPositions[n.id]}%`;
+            btn.dataset.key = n.key;
+            btn.innerHTML = `<span class="text-[10px] text-amber-400 uppercase hidden sm:inline">${n.key}</span>`;
+            btn.addEventListener('mousedown', (e) => { e.stopPropagation(); playTone(n.freq, n.note); });
+            btn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); playTone(n.freq, n.note); });
+            pianoWrapper.appendChild(btn);
+        });
+
+        pianoKeysContainer.appendChild(pianoWrapper);
+
+        // Keyboard support
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            const key = e.key.toLowerCase();
+            const found = notesData.find(n => n.key === key);
+            if (found) {
+                playTone(found.freq, found.note);
+                const el = pianoWrapper.querySelector(`[data-key="${key}"]`);
+                if (el) {
+                    el.classList.add('active');
+                    setTimeout(() => el.classList.remove('active'), 180);
+                }
+            }
+        });
+
+        // Ear Training Quiz Logic
+        const quizBasicNotes = notesData.filter(n => !n.isBlack && n.id !== 'C5');
+        const quizOptionsContainer = document.getElementById('quiz-options');
+        const quizFeedback = document.getElementById('quiz-feedback');
+        const quizScoreEl = document.getElementById('quiz-score');
+        const playQuizBtn = document.getElementById('play-quiz-note');
+
+        let currentQuizNote = null;
+        let quizScore = 0;
+
+        quizBasicNotes.forEach(n => {
+            const btn = document.createElement('button');
+            btn.className = 'py-2.5 px-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-white font-semibold text-sm transition';
+            btn.textContent = n.note;
+            btn.addEventListener('click', () => {
+                if (!currentQuizNote) {
+                    quizFeedback.textContent = 'Önce "Soruyu Çal" butonuna basın!';
+                    quizFeedback.className = 'font-medium text-amber-400';
+                    return;
+                }
+                if (n.id === currentQuizNote.id) {
+                    quizScore++;
+                    quizScoreEl.textContent = quizScore;
+                    quizFeedback.textContent = `Harika! Doğru cevap: ${currentQuizNote.note}`;
+                    quizFeedback.className = 'font-semibold text-emerald-400';
+                    currentQuizNote = null;
+                } else {
+                    quizFeedback.textContent = `Yanlış, tekrar dene! İpucu: Tekrar dinleyebilirsin.`;
+                    quizFeedback.className = 'font-medium text-red-400';
+                }
+            });
+            quizOptionsContainer.appendChild(btn);
+        });
+
+        playQuizBtn.addEventListener('click', () => {
+            if (!currentQuizNote) {
+                currentQuizNote = quizBasicNotes[Math.floor(Math.random() * quizBasicNotes.length)];
+            }
+            playTone(currentQuizNote.freq, '?', 0.9);
+            quizFeedback.textContent = 'Dinlediğin nota hangisi? Yukarıdan seç.';
+            quizFeedback.className = 'font-medium text-amber-300';
+        });
+
+        // Metronome Logic
+        const bpmSlider = document.getElementById('bpm-slider');
+        const bpmDisplay = document.getElementById('bpm-display');
+        const tempoLabel = document.getElementById('tempo-label');
+        const bpmMinus = document.getElementById('bpm-minus');
+        const bpmPlus = document.getElementById('bpm-plus');
+        const metronomeToggle = document.getElementById('metronome-toggle');
+        const metronomeIcon = document.getElementById('metronome-icon');
+        const metronomeText = document.getElementById('metronome-text');
+        const metronomeVisual = document.getElementById('metronome-visual');
+        const beatDots = document.getElementById('beat-dots').children;
+
+        let isMetronomePlaying = false;
+        let metronomeTimer = null;
+        let bpm = 100;
+        let beatCount = 0;
+
+        function getTempoName(val) {
+            if (val < 60) return 'Largo (Çok Yavaş)';
+            if (val < 76) return 'Adagio (Yavaş)';
+            if (val < 108) return 'Moderato (Orta Hız)';
+            if (val < 120) return 'Allegretto (Canlı)';
+            if (val < 156) return 'Allegro (Hızlı)';
+            if (val < 176) return 'Vivace (Çok Canlı)';
+            return 'Presto (Çok Hızlı)';
+        }
+
+        function updateBPM(val) {
+            bpm = Math.max(40, Math.min(220, Number(val)));
+            bpmSlider.value = bpm;
+            bpmDisplay.textContent = bpm;
+            tempoLabel.textContent = getTempoName(bpm);
+            if (isMetronomePlaying) {
+                clearInterval(metronomeTimer);
+                startMetronomeLoop();
+            }
+        }
+
+        function playClick(isFirstBeat) {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(isFirstBeat ? 1100 : 750, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.06);
+        }
+
+        function triggerBeat() {
+            const isFirst = beatCount === 0;
+            playClick(isFirst);
+
+            // Visual pulse
+            metronomeVisual.classList.remove('beat-active');
+            void metronomeVisual.offsetWidth;
+            metronomeVisual.classList.add('beat-active');
+
+            // Update dots
+            for (let i = 0; i < beatDots.length; i++) {
+                if (i === beatCount) {
+                    beatDots[i].className = 'w-3.5 h-3.5 rounded-full bg-amber-400 scale-125 transition shadow-lg shadow-amber-400/50';
+                } else {
+                    beatDots[i].className = 'w-3.5 h-3.5 rounded-full bg-white/15 transition';
+                }
+            }
+            beatCount = (beatCount + 1) % 4;
+        }
+
+        function startMetronomeLoop() {
+            const intervalMs = (60 / bpm) * 1000;
+            metronomeTimer = setInterval(triggerBeat, intervalMs);
+        }
+
+        metronomeToggle.addEventListener('click', () => {
+            isMetronomePlaying = !isMetronomePlaying;
+            if (isMetronomePlaying) {
+                beatCount = 0;
+                triggerBeat();
+                startMetronomeLoop();
+                metronomeIcon.className = 'fa-solid fa-stop';
+                metronomeText.textContent = 'Metronomu Durdur';
+            } else {
+                clearInterval(metronomeTimer);
+                metronomeIcon.className = 'fa-solid fa-play';
+                metronomeText.textContent = 'Metronomu Başlat';
+                for (let i = 0; i < beatDots.length; i++) {
+                    beatDots[i].className = 'w-3.5 h-3.5 rounded-full bg-white/15 transition';
+                }
+            }
+        });
+
+        bpmSlider.addEventListener('input', (e) => updateBPM(e.target.value));
+        bpmMinus.addEventListener('click', () => updateBPM(bpm - 1));
+        bpmPlus.addEventListener('click', () => updateBPM(bpm + 1));
+    </script>
+</body>
+</html>
